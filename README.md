@@ -1,22 +1,22 @@
 # TradingView MCP Bridge
 
-Personal AI assistant for your TradingView Desktop charts. Connects Claude Code to your locally running TradingView app via Chrome DevTools Protocol for AI-assisted chart analysis, Pine Script development, and workflow automation.
+Personal AI assistant for your TradingView charts. Connects any MCP-compatible AI agent or client to TradingView Web in Google Chrome (or supported TradingView Desktop versions) via Chrome DevTools Protocol for AI-assisted chart analysis, Pine Script development, and workflow automation.
 
 > [!WARNING]
-> **This tool is not affiliated with, endorsed by, or associated with TradingView Inc.** It interacts with your locally running TradingView Desktop application via Chrome DevTools Protocol. Review the [Disclaimer](#disclaimer) before use.
+> **This tool is not affiliated with, endorsed by, or associated with TradingView Inc.** It interacts with your locally running TradingView session (TradingView Web in Chrome with remote debugging, or TradingView Desktop) via Chrome DevTools Protocol. Review the [Disclaimer](#disclaimer) before use.
 
 > [!IMPORTANT]
-> **Requires a valid TradingView subscription.** This tool does not bypass or circumvent any TradingView paywall or access control. It reads from and controls the TradingView Desktop app already running on your machine.
+> **Requires a valid TradingView subscription.** This tool does not bypass or circumvent any TradingView paywall or access control. It reads from and controls the TradingView chart already open in your local browser/app.
 
 > [!NOTE]
 > **All data processing occurs locally on your machine.** No TradingView data is transmitted, stored, or redistributed externally by this tool.
 
 > [!CAUTION]
-> This tool accesses undocumented internal TradingView APIs via the Electron debug interface. These can change or break without notice in any TradingView update. Pin your TradingView Desktop version if stability matters to you.
+> This tool accesses undocumented internal TradingView APIs via the Chrome DevTools Protocol (CDP) debug interface. These can change or break without notice in any TradingView update. Note: Recent TradingView Desktop updates may disable or restrict `--remote-debugging-port=9222`; in that case, use TradingView Web in Google Chrome launched with `--remote-debugging-port=9222`.
 
 ## How It Works (and why it's safe to run)
 
-This tool does not connect to TradingView's servers, modify any TradingView files, or intercept any network traffic. It communicates exclusively with your locally running TradingView Desktop instance via Chrome DevTools Protocol (CDP) — a standard debugging interface built into all Chromium/Electron applications by Google, including VS Code, Slack, and Discord.
+This tool does not connect to TradingView's servers, modify any TradingView files, or intercept any network traffic. It communicates exclusively with your locally running browser/TradingView instance via Chrome DevTools Protocol (CDP) — a standard debugging interface built into all Chromium/Electron applications by Google, including Google Chrome, VS Code, Slack, and Discord.
 
 The debug port is disabled by default and must be explicitly enabled by you using a standard Chromium flag (`--remote-debugging-port=9222`). Nothing happens without that deliberate step.
 
@@ -24,10 +24,10 @@ The debug port is disabled by default and must be explicitly enabled by you usin
 
 - Connect to TradingView's servers or APIs
 - Store, transmit, or redistribute any market data
-- Work without a valid TradingView subscription and installed Desktop app
+- Work without a valid TradingView subscription
 - Bypass any TradingView paywall or access restriction
 - Execute real trades (chart interaction only)
-- Work if TradingView changes their internal Electron structure
+- Work if TradingView changes their internal chart/app structure
 
 ## Research Context
 
@@ -47,9 +47,9 @@ See [RESEARCH.md](RESEARCH.md) for open questions, findings, and related work.
 
 ## Prerequisites
 
-- **TradingView Desktop app** (paid subscription required for real-time data)
+- **Google Chrome** with `--remote-debugging-port=9222` (for TradingView Web) or **TradingView Desktop app** on supported versions (paid subscription required for real-time data)
 - **Node.js 18+**
-- **Claude Code** with MCP support (for MCP tools) or any terminal (for CLI)
+- **Any MCP-compatible AI agent/client** (for MCP tools) or any terminal (for CLI)
 - **macOS, Windows, or Linux**
 
 ## What It Does
@@ -68,11 +68,11 @@ Gives your AI assistant eyes and hands on your own chart:
 - **CLI access** — every MCP tool is also a `tv` CLI command, pipe-friendly with JSON output
 - **Launch TradingView** — auto-detect and launch with debug mode from any platform
 
-## Install with Claude Code
+## Install with an AI Agent
 
-Paste this into Claude Code and it will handle the rest:
+Paste this into your MCP-compatible AI agent and it will handle the rest:
 
-> Install the TradingView MCP server. Clone https://github.com/tradesdontlie/tradingview-mcp.git, run npm install, add it to my MCP config at ~/.claude/.mcp.json, and launch TradingView with the debug port. Then verify the connection with tv_health_check.
+> Install the TradingView MCP server. Clone https://github.com/tradesdontlie/tradingview-mcp.git, run npm install, add it to my MCP config, and launch TradingView/Chrome with the debug port. Then verify the connection with tv_health_check.
 
 Or follow the manual steps below.
 
@@ -88,7 +88,7 @@ npm install
 
 ### 2. Launch TradingView with CDP
 
-TradingView Desktop must be running with Chrome DevTools Protocol enabled on port 9222.
+Google Chrome (with TradingView Web open) or TradingView Desktop must be running with Chrome DevTools Protocol (CDP) enabled on port 9222.
 
 **Mac:**
 ```bash
@@ -107,15 +107,18 @@ scripts\launch_tv_debug.bat
 
 **Or launch manually on any platform:**
 ```bash
+# Google Chrome (recommended if TradingView Desktop blocks debug port)
+chrome --remote-debugging-port=9222
+# Or TradingView Desktop (supported versions)
 /path/to/TradingView --remote-debugging-port=9222
 ```
 
 **Or use the MCP tool** (auto-detects your install):
 > "Use tv_launch to start TradingView in debug mode"
 
-### 3. Add to Claude Code
+### 3. Add to Your MCP Client
 
-Add to your Claude Code MCP config (`~/.claude/.mcp.json` or project `.mcp.json`):
+Add to your AI agent or MCP client configuration (e.g., `mcp_config.json`, `.mcp.json`, or your client's MCP settings):
 
 ```json
 {
@@ -132,7 +135,7 @@ Replace `/path/to/tradingview-mcp` with your actual path.
 
 ### 4. Verify
 
-Ask Claude: *"Use tv_health_check to verify TradingView is connected"*
+Ask your agent: *"Use tv_health_check to verify TradingView is connected"*
 
 ## CLI
 
@@ -182,7 +185,7 @@ tv screenshot / discover / ui-state / range / scroll
 
 ## Streaming
 
-The `tv stream` commands poll your locally running TradingView Desktop instance at regular intervals via Chrome DevTools Protocol on localhost.
+The `tv stream` commands poll your locally running TradingView session (Chrome or TradingView Desktop) at regular intervals via Chrome DevTools Protocol on localhost.
 
 No connection is made to TradingView's servers. All data stays on your machine.
 
@@ -198,11 +201,11 @@ tv stream tables --filter Profiler       # table data monitoring
 tv stream all                            # all panes at once (multi-symbol)
 ```
 
-## How Claude Knows Which Tool to Use
+## How Your Agent Knows Which Tool to Use
 
-Claude reads [`CLAUDE.md`](CLAUDE.md) automatically when working in this project. It contains a complete decision tree:
+AI agents can read [`CLAUDE.md`](CLAUDE.md) (or [`AGENTS.md`](AGENTS.md)) when working in this project. [`CLAUDE.md`](CLAUDE.md) contains a complete decision tree:
 
-| You say... | Claude uses... |
+| You say... | Agent uses... |
 |------------|---------------|
 | "What's on my chart?" | `chart_get_state` → `data_get_study_values` → `quote_get` |
 | "What levels are showing?" | `data_get_pine_lines` → `data_get_pine_labels` |
@@ -348,7 +351,7 @@ npm test
 ## Architecture
 
 ```
-Claude Code  ←→  MCP Server (stdio)  ←→  CDP (port 9222)  ←→  TradingView Desktop (Electron)
+MCP Client / AI Agent  ←→  MCP Server (stdio)  ←→  CDP (port 9222)  ←→  Google Chrome (TradingView Web) / TV Desktop
 ```
 
 - **Transport**: MCP over stdio (78 tools) + CLI (`tv` command, 30 commands with 66 subcommands)
@@ -360,9 +363,8 @@ Claude Code  ←→  MCP Server (stdio)  ←→  CDP (port 9222)  ←→  Tradin
 
 This project is not affiliated with, endorsed by, or associated with:
 - **TradingView Inc.** — TradingView is a trademark of TradingView Inc.
-- **Anthropic** — Claude and Claude Code are trademarks of Anthropic, PBC.
 
-This tool is an independent MCP server that connects to Claude Code via the standard MCP protocol. It does not contain or modify any Anthropic software.
+This tool is an independent MCP server that connects to MCP-compatible AI agents and clients via the standard Model Context Protocol (MCP).
 
 ## Disclaimer
 
@@ -373,15 +375,15 @@ This project is provided **for personal, educational, and research purposes only
 By using this software, you acknowledge and agree that:
 
 1. **You are solely responsible** for ensuring your use of this tool complies with [TradingView's Terms of Use](https://www.tradingview.com/policies/) and all applicable laws.
-2. TradingView's Terms of Use **restrict automated data collection, scraping, and non-display usage** of their platform and data. This tool uses Chrome DevTools Protocol to programmatically interact with the TradingView Desktop app, which may conflict with those terms.
+2. TradingView's Terms of Use **restrict automated data collection, scraping, and non-display usage** of their platform and data. This tool uses Chrome DevTools Protocol to programmatically interact with your TradingView Web/Desktop session, which may conflict with those terms.
 3. **You assume all risk** associated with using this tool. The authors are not responsible for any account bans, suspensions, legal actions, or other consequences resulting from its use.
 4. This tool **must not be used** for, including but not limited to:
    - Redistributing, reselling, or commercially exploiting TradingView's market data
    - Circumventing TradingView's access controls or subscription restrictions
    - Performing automated trading or algorithmic decision-making using extracted data
    - Violating the intellectual property rights of Pine Script indicator authors
-   - Connecting to TradingView's servers or infrastructure (all access is via the locally running Desktop app)
-5. The streaming functionality monitors your locally running TradingView Desktop instance only. It does not connect to TradingView's servers or extract data from TradingView's infrastructure.
+   - Connecting to TradingView's servers or infrastructure (all access is via your locally running browser/app)
+5. The streaming functionality monitors your locally running TradingView browser/Desktop instance only. It does not connect to TradingView's servers or extract data from TradingView's infrastructure.
 6. Market data accessed through this tool remains subject to exchange and data provider licensing terms. **Do not redistribute, store, or commercially exploit any data obtained through this tool.**
 7. This tool accesses internal, undocumented TradingView application interfaces that may change or break at any time without notice.
 
